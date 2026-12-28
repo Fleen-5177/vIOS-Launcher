@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vIOS</title>
+  <link rel="stylesheet" href="css/shell.css?v=8" />
+</head>
+<body class="mode-framed">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark">vIOS</span>
+      <span class="brand__divider"></span>
+      <span class="brand__meta" id="firmwareBadge">No system installed</span>
+    </div>
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="fullscreenButton" type="button">Launch</button>
+      <button class="btn btn--primary" id="powerButton" type="button" disabled>Boot</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage">
+      <div class="stage__inner">
+        <div class="stage__fit" id="stageFit">
+          <div class="device" id="device" data-frame="island">
+            <div class="device__body">
+              <div class="device__screen" id="deviceScreen">
+                <div class="vios-screen" id="viosScreen"></div>
+                <div class="device__notch" aria-hidden="true"></div>
+                <div class="device__island" aria-hidden="true"></div>
+                <div class="screen-off" id="screenOff">
+                  <div class="screen-off__title" id="screenOffTitle">System not installed</div>
+                  <div class="screen-off__text" id="screenOffText">Install a .vipsw firmware image to begin.</div>
+                  <button class="screen-off__boot" id="screenOffBoot" type="button" hidden>Boot</button>
+                </div>
+              </div>
+            </div>
+            <button class="device__home" id="homeButton" type="button" title="Home" aria-label="Home"></button>
+          </div>
+        </div>
+        <div class="stage__meta" id="stageMeta"></div>
+      </div>
+      <div class="launch" id="launchScreen">
+        <div class="launch__glyph" aria-hidden="true"></div>
+        <h1 class="launch__title">vIOS Simulator</h1>
+        <p class="launch__text">Launch the virtual iPhone in full screen.</p>
+        <button class="launch__button" id="launchButton" type="button">Launch Simulator</button>
+        <p class="launch__hint" id="launchHint">Full screen requires a click. Hold the pill at the top to exit.</p>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <nav class="panel__tabs" role="tablist">
+        <button class="tab is-active" data-pane="firmware" type="button">Firmware</button>
+        <button class="tab" data-pane="files" type="button">Files</button>
+        <button class="tab" data-pane="debug" type="button">Debug</button>
+        <button class="tab" data-pane="settings" type="button">Settings</button>
+      </nav>
+
+      <div class="panel__body">
+        <section class="pane is-active" data-pane="firmware">
+          <div class="pane__head">
+            <h1>Firmware</h1>
+            <p>Install a vIOS system image into IndexedDB. Updates keep the data partition; clean installs erase it.</p>
+          </div>
+
+          <div class="card">
+            <div class="kv"><span>Image</span><strong id="fwSource">Not loaded</strong></div>
+            <div class="kv"><span>Version</span><strong id="fwVersion">—</strong></div>
+            <div class="kv"><span>Build</span><strong id="fwBuild">—</strong></div>
+            <div class="kv"><span>Size</span><strong id="fwSize">—</strong></div>
+            <div class="kv"><span>Files</span><strong id="fwFiles">—</strong></div>
+            <div class="kv"><span>Installed</span><strong id="fwInstalled">No</strong></div>
+          </div>
+
+          <div class="progress" aria-live="polite">
+            <div class="progress__bar"><div class="progress__fill" id="progressFill"></div></div>
+            <div class="progress__label" id="progressLabel">Idle</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--wide" id="btnInstall" type="button" disabled>Update System</button>
+            <button class="btn btn--wide btn--plain" id="btnCleanInstall" type="button" disabled>Erase &amp; Install</button>
+            <button class="btn btn--wide btn--ghost" id="btnChooseFirmware" type="button">Select .vipsw…</button>
+          </div>
+
+          <div class="pane__section">
+            <h2>Storage</h2>
+            <div class="kv"><span>Backend</span><strong id="storageBackend">—</strong></div>
+            <div class="kv"><span>Used</span><strong id="storageUsed">—</strong></div>
+            <div class="kv"><span>Paths</span><strong id="storagePaths">—</strong></div>
+            <button class="btn btn--wide btn--danger" id="btnResetData" type="button">Reset All Data</button>
+            <p class="hint">Removes the IndexedDB filesystem, including the installed system.</p>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="files">
+          <div class="pane__head">
+            <h1>Filesystem</h1>
+            <p>Browse the virtual disk stored in IndexedDB.</p>
+          </div>
+          <div class="fs-toolbar">
+            <button class="btn btn--small btn--ghost" id="fsUp" type="button">Up</button>
+            <button class="btn btn--small btn--ghost" id="fsRefresh" type="button">Refresh</button>
+            <code class="fs-path" id="fsPath">/</code>
+          </div>
+          <div class="fs-list" id="fsList"></div>
+          <div class="fs-preview" id="fsPreview" hidden></div>
+        </section>
+
+        <section class="pane" data-pane="debug">
+          <div class="pane__head pane__head--row">
+            <div>
+              <h1>Serial Debug</h1>
+              <p>Kernel and shell output.</p>
+            </div>
+            <div class="pane__head-actions">
+              <button class="btn btn--small btn--ghost" id="btnDownloadLog" type="button">Save</button>
+              <button class="btn btn--small btn--ghost" id="btnClearLog" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="serial" id="serial">
+            <div class="serial__list" id="serialList"></div>
+          </div>
+          <form class="serial-form" id="serialForm" autocomplete="off">
+            <span class="serial-form__prompt">vios&gt;</span>
+            <input class="serial-form__input" id="serialInput" type="text" placeholder="help" spellcheck="false" />
+          </form>
+          <p class="hint">Commands: help, ls, cat, stat, rm, mkdir, df, prefs, devmode, boot, reboot, poweroff, clear.</p>
+        </section>
+
+        <section class="pane" data-pane="settings">
+          <div class="pane__head">
+            <h1>Settings</h1>
+            <p>Display mode and virtual hardware.</p>
+          </div>
+
+          <div class="pane__section">
+            <h2>Device Frame</h2>
+            <div class="frame-grid">
+              <button class="frame-option" data-frame="home" type="button">
+                <span class="frame-option__shape frame-option__shape--home"></span>
+                <span class="frame-option__label">Home Button</span>
+              </button>
+              <button class="frame-option" data-frame="notch" type="button">
+                <span class="frame-option__shape frame-option__shape--notch"></span>
+                <span class="frame-option__label">Large Notch</span>
+              </button>
+              <button class="frame-option" data-frame="smallnotch" type="button">
+                <span class="frame-option__shape frame-option__shape--smallnotch"></span>
+                <span class="frame-option__label">Small Notch</span>
+              </button>
+              <button class="frame-option" data-frame="island" type="button">
+                <span class="frame-option__shape frame-option__shape--island"></span>
+                <span class="frame-option__label">Dynamic Island</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pane__section">
+            <h2>Display</h2>
+            <div class="segmented segmented--three" id="viewMode">
+              <button class="segmented__item is-active" data-mode="framed" type="button">Device Frame</button>
+              <button class="segmented__item" data-mode="launch" type="button">Launch Screen</button>
+              <button class="segmented__item" data-mode="fullscreen" type="button">Full Screen</button>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="bootOnLoad" />
+              <span>Boot system when the page loads</span>
+            </label>
+          </div>
+
+          <div class="pane__section">
+            <h2>Shell</h2>
+            <div class="kv"><span>Version</span><strong>0.1.0</strong></div>
+            <div class="kv"><span>Package format</span><strong>VIOSPKG1</strong></div>
+            <div class="kv"><span>Firmware</span><strong>.vipsw</strong></div>
+            <div class="kv"><span>App packages</span><strong>.vipa</strong></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <button class="fullscreen-exit" id="fullscreenExit" type="button" aria-label="Hold to exit full screen">
+    <span class="fullscreen-exit__label">Hold to exit</span>
+    <span class="fullscreen-exit__progress" aria-hidden="true"></span>
+  </button>
+
+  <input type="file" id="firmwareFile" accept=".vipsw,application/octet-stream" hidden />
+
+  <script src="js/vios-package.js"></script>
+  <script src="minifs.js"></script>
+  <script src="js/firmware.js"></script>
+  <script src="js/serial.js"></script>
+  <script src="js/shell.js?v=9"></script>
+</body>
+</html>
