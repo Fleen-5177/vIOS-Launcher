@@ -19,7 +19,7 @@
     },
     notch: {
       label: 'Large Notch',
-      device: 'iPhone 13',
+      device: 'iPhone 12',
       model: 'iPhone14,5',
       width: 390,
       height: 844,
@@ -27,7 +27,7 @@
     },
     smallnotch: {
       label: 'Small Notch',
-      device: 'iPhone 15',
+      device: 'iPhone 13',
       model: 'iPhone15,4',
       width: 393,
       height: 852,
@@ -35,7 +35,7 @@
     },
     island: {
       label: 'Dynamic Island',
-      device: 'iPhone 15 Pro',
+      device: 'iPhone 14 Pro',
       model: 'iPhone16,1',
       width: 393,
       height: 852,
